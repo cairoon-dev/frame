@@ -1,0 +1,44 @@
+<?php 
+
+class App {
+    
+    private $controller = 'Home';
+    private $method = 'index';
+
+    public function splitUrl() {
+        $url = $_GET['url'] ?? 'home';
+        $url = explode('/', trim($url, '/'));
+        return $url;
+    }
+
+    public function loadController() {
+        $url = $this->splitUrl();
+        $filename = "../app/controllers/".ucfirst($url[0]).".php";
+        if (file_exists($filename)) {
+            require_once $filename;
+            $this->controller = ucfirst($url[0]);
+            unset($url[0]);
+
+        } else {
+            $filename = "../app/controllers/_404.php";
+            require_once $filename;
+            $this->controller = '_404';
+            unset($url[0]);
+        }
+
+        $controller = new $this->controller;
+
+        if(!empty($url[1])) {
+            if(method_exists($this->controller, $url[1])) {
+                $this->method = $url[1];
+                unset($url[1]);
+            }
+        }
+
+        $controller = new $this->controller;
+        call_user_func_array([$controller, $this->method], $url);
+
+    }
+
+
+}
